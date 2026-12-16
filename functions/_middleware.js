@@ -58,7 +58,7 @@ function htmlToMarkdown(html, url) {
 }
 
 const AGENT_UA_RE =
-  /bot|crawler|spider|chatgpt|gptbot|oai-searchbot|claude|anthropic|perplexity|google-extended|googleother|google-inspectiontool|google-cloudvertexbot|gemini|duckassist|meta-external|bytespider|applebot|bingbot|slackbot|discordbot|telegrambot|whatsapp|twitterbot|facebookexternalhit|linkedinbot|curl|wget|python|httpx|aiohttp|go-http-client|undici|axios|node-fetch|okhttp|scrapy|headless|playwright|puppeteer|phantomjs/i;
+  /bot|crawler|spider|chatgpt|gptbot|oai-searchbot|claude|anthropic|perplexity|notebooklm|google-read-aloud|apis-google|google-extended|googleother|google-inspectiontool|google-cloudvertexbot|gemini|duckassist|meta-external|bytespider|applebot|bingbot|slackbot|discordbot|telegrambot|whatsapp|twitterbot|facebookexternalhit|linkedinbot|curl|wget|python|httpx|aiohttp|go-http-client|undici|axios|node-fetch|okhttp|scrapy|headless|playwright|puppeteer|phantomjs/i;
 
 function isAgentOrStaticFetcher(request, url) {
   if (url.searchParams.get('app') === '1') return false;
