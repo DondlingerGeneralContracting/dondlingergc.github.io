@@ -57,6 +57,185 @@ function htmlToMarkdown(html, url) {
   return md;
 }
 
+const AGENT_UA_RE =
+  /bot|crawler|spider|chatgpt|gptbot|oai-searchbot|claude|anthropic|perplexity|google-extended|googleother|google-inspectiontool|google-cloudvertexbot|gemini|duckassist|meta-external|bytespider|applebot|bingbot|slackbot|discordbot|telegrambot|whatsapp|twitterbot|facebookexternalhit|linkedinbot|curl|wget|python|httpx|aiohttp|go-http-client|undici|axios|node-fetch|okhttp|scrapy|headless|playwright|puppeteer|phantomjs/i;
+
+function isAgentOrStaticFetcher(request, url) {
+  if (url.searchParams.get('app') === '1') return false;
+  const ua = request.headers.get('user-agent') || '';
+  if (!ua || AGENT_UA_RE.test(ua)) return true;
+  if (!request.headers.get('accept-language')) return true;
+  return false;
+}
+
+const DGC_LLMS_TXT = `# Dondlinger General Contracting LLC
+
+> Central Wisconsin Licensed & Insured General Contractor (Wisconsin Rapids, Stevens Point, Plover, Marshfield, Nekoosa, Port Edwards & Rome, WI).
+> Direct Phone / Text: (715) 459-3050
+> Email: dondlingergeneralcontracting@gmail.com
+> Main Website: https://dondlingergc.com
+> Turnkey Packages & Pricing: https://dondlingergc.com/#pricing
+> Authentic Project Portfolio: https://dondlingergc.com/#work
+> Request Written Quote: https://dondlingergc.com/#quote
+
+## Service Areas
+- Wisconsin Rapids, Biron & Rudolph, WI (54494, 54495)
+- Stevens Point & Plover, WI (54481, 54482, 54467)
+- Marshfield, WI (54449)
+- Nekoosa, Port Edwards & Town of Rome, WI (54457, 54469)
+- Wood County, Portage County, Marathon County & Adams County, WI
+
+## Core Residential & Commercial Contracting Services
+- **Concrete Flatwork & Slabs**: 4,000–4,500 PSI air-entrained concrete driveways, stamped & broom-finish patios, garage slabs, walkways, and monolithic foundations with compacted gravel base and epoxied dowels.
+- **Drywall & Acoustic Ceilings**: Drywall hanging, taping, seamless patching, GA-214 Level 5 skim-coat finishing, and commercial suspended drop ceilings.
+- **Custom Composite & Treated Decks**: Multi-level decks built with Trex, TimberTech, and pressure-treated lumber on 48-inch frost-line footings per Wisconsin SPS 321.
+- **Exterior Siding & Trim**: LP SmartSide, heavy-gauge vinyl, Pro-Rib steel siding, custom on-site press-brake aluminum window & fascia trim wrapping.
+- **Windows & Doors**: Climate Zone 6 Low-E argon replacement windows, sliding glass patio doors, and exterior entry doors.
+- **Structural Framing & Remodeling**: Load-bearing wall removals, LVL beam installations, additions, and full kitchen, bathroom, and basement renovations.
+
+## Direct Inquiries & Contact
+- Phone / SMS: (715) 459-3050
+- Email: dondlingergeneralcontracting@gmail.com
+- Web Quote Form: https://dondlingergc.com/#quote
+`;
+
+const DGC_SCHEMA_DATA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": ["LocalBusiness", "GeneralContractor", "HomeAndConstructionBusiness"],
+      "@id": "https://dondlingergc.com/#business",
+      "name": "Dondlinger General Contracting LLC",
+      "alternateName": "Dondlinger GC",
+      "url": "https://dondlingergc.com",
+      "logo": "https://dondlingergc.com/dgc_logo_mark.png",
+      "image": "https://dondlingergc.com/images/projects/concrete_curved_finished.webp",
+      "description": "Residential and light-commercial general contractor in Wisconsin Rapids, WI serving Wood, Portage, Marathon, and Adams counties. Specializing in 4,000+ PSI concrete flatwork, Level 5 drywall & drop ceilings, custom composite & treated decks on 48-inch frost footings, structural framing, LP SmartSide & vinyl siding, custom brake-metal trim, replacement windows & doors, and full remodels. Direct quotes: (715) 459-3050.",
+      "telephone": "+1-715-459-3050",
+      "email": "dondlingergeneralcontracting@gmail.com",
+      "priceRange": "$$",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Wisconsin Rapids",
+        "addressRegion": "WI",
+        "postalCode": "54494",
+        "addressCountry": "US"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 44.3836,
+        "longitude": -89.8173
+      },
+      "areaServed": [
+        { "@type": "City", "name": "Wisconsin Rapids, WI" },
+        { "@type": "City", "name": "Stevens Point, WI" },
+        { "@type": "City", "name": "Plover, WI" },
+        { "@type": "City", "name": "Marshfield, WI" },
+        { "@type": "City", "name": "Nekoosa, WI" },
+        { "@type": "City", "name": "Port Edwards, WI" },
+        { "@type": "City", "name": "Rome, WI" },
+        { "@type": "AdministrativeArea", "name": "Wood County, WI" },
+        { "@type": "AdministrativeArea", "name": "Portage County, WI" },
+        { "@type": "AdministrativeArea", "name": "Marathon County, WI" },
+        { "@type": "AdministrativeArea", "name": "Adams County, WI" }
+      ],
+      "openingHoursSpecification": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        "opens": "07:00",
+        "closes": "18:00"
+      },
+      "knowsAbout": [
+        "Wisconsin Uniform Dwelling Code (SPS 320-325)",
+        "Drywall Hanging, Taping & GA-214 Level 5 Finishing",
+        "4000-4500 PSI Air-Entrained Concrete Driveways, Patios, Walkways & Slabs",
+        "Structural Wood Framing & Home Additions",
+        "Kitchen, Bathroom & Basement Remodeling",
+        "Custom Composite & Treated Lumber Decks on 48-Inch Frost Footings",
+        "LP SmartSide, Vinyl & Steel Siding with Custom Brake-Metal Aluminum Trim",
+        "Climate Zone 6 Low-E Argon Replacement Windows & Entry Doors"
+      ]
+    }
+  ]
+};
+
+function renderDgcAgentHtml() {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dondlinger General Contracting LLC | Concrete, Framing, Siding, Decks &amp; Remodels in Central WI</title>
+  <meta name="description" content="Licensed &amp; insured general contractor serving Wisconsin Rapids, Stevens Point, Plover &amp; Marshfield. 4,000 PSI concrete flatwork, structural additions, siding, steel ceilings, drywall, decks &amp; remodels. Call or text (715) 459-3050." />
+  <link rel="canonical" href="https://dondlingergc.com/" />
+  <link rel="alternate" type="text/plain" href="/llms.txt" />
+  <meta name="theme-color" content="#090d11" />
+  <script type="application/ld+json">${JSON.stringify(DGC_SCHEMA_DATA)}</script>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #090d11; color: #f1f5f9; line-height: 1.6; padding: 24px 16px 56px; }
+    .wrap { max-width: 880px; margin: 0 auto; }
+    .badge { display: inline-block; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; color: #22c55e; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.35); padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; margin: 0 0 12px; }
+    h2 { font-size: 1.3rem; margin: 28px 0 10px; color: #86efac; }
+    .lead { font-size: 1.05rem; color: #cbd5e1; margin: 0 0 20px; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+    .cta a { text-decoration: none; font-weight: 700; padding: 10px 18px; border-radius: 10px; }
+    .cta .primary { background: #16a34a; color: #fff; }
+    .cta .secondary { background: rgba(255,255,255,0.06); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.16); }
+    ul { padding-left: 20px; color: #cbd5e1; }
+    li { margin-bottom: 8px; }
+    a { color: #4ade80; }
+    footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.88rem; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main>
+      <div class="badge">WISCONSIN SPS 321 CERTIFIED • LICENSED &amp; INSURED GENERAL CONTRACTOR</div>
+      <h1>Dondlinger General Contracting LLC — Built to Hold Up Through Wisconsin Winters</h1>
+      <p class="lead">Residential and light-commercial general contractor based in Wisconsin Rapids, WI serving Wood, Portage, Marathon, and Adams counties. Direct written quotes by phone or text at <a href="tel:7154593050">(715) 459-3050</a> or <a href="mailto:dondlingergeneralcontracting@gmail.com">dondlingergeneralcontracting@gmail.com</a>.</p>
+      <div class="cta">
+        <a class="primary" href="tel:7154593050">Call or Text (715) 459-3050</a>
+        <a class="secondary" href="/?app=1#quote">Request Written Quote</a>
+        <a class="secondary" href="/?app=1#pricing">Turnkey Packages &amp; Pricing</a>
+        <a class="secondary" href="/?app=1#work">Project Portfolio</a>
+      </div>
+      <section>
+        <h2>Core Residential &amp; Commercial Contracting Services</h2>
+        <ul>
+          <li><strong>Concrete Flatwork &amp; Slabs:</strong> 4,000–4,500 PSI air-entrained concrete driveways, stamped &amp; broom-finish patios, garage slabs, walkways, and monolithic foundations with compacted gravel base and epoxied dowels.</li>
+          <li><strong>Drywall &amp; Acoustic Ceilings:</strong> Drywall hanging, taping, seamless patching, GA-214 Level 5 skim-coat finishing, and commercial suspended drop ceilings.</li>
+          <li><strong>Custom Composite &amp; Treated Decks:</strong> Multi-level decks built with Trex, TimberTech, and pressure-treated lumber on 48-inch frost-line footings per Wisconsin SPS 321.</li>
+          <li><strong>Exterior Siding &amp; Trim:</strong> LP SmartSide, heavy-gauge vinyl, Pro-Rib steel siding, and custom on-site press-brake aluminum window &amp; fascia trim wrapping.</li>
+          <li><strong>Windows &amp; Doors:</strong> Climate Zone 6 Low-E argon replacement windows, sliding glass patio doors, and exterior entry doors.</li>
+          <li><strong>Structural Framing &amp; Remodeling:</strong> Load-bearing wall removals, LVL beam installations, additions, and full kitchen, bathroom, and basement renovations.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Central Wisconsin Service Areas</h2>
+        <ul>
+          <li>Wisconsin Rapids, Biron &amp; Rudolph, WI (54494, 54495)</li>
+          <li>Stevens Point &amp; Plover, WI (54481, 54482, 54467)</li>
+          <li>Marshfield, WI (54449)</li>
+          <li>Nekoosa, Port Edwards &amp; Town of Rome, WI (54457, 54469)</li>
+          <li>Wood County, Portage County, Marathon County &amp; Adams County, WI</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Hours &amp; Direct Contact</h2>
+        <p>Monday – Saturday, 7:00 AM – 6:00 PM · Phone/SMS: <a href="tel:7154593050">(715) 459-3050</a> · Email: <a href="mailto:dondlingergeneralcontracting@gmail.com">dondlingergeneralcontracting@gmail.com</a></p>
+      </section>
+    </main>
+    <footer>
+      <div><strong>Dondlinger General Contracting LLC</strong> · Wisconsin Rapids, WI 54494</div>
+      <div>Machine-readable endpoints: <a href="/llms.txt">/llms.txt</a> · <a href="/schema.json">/schema.json</a> · <a href="/sitemap.xml">/sitemap.xml</a></div>
+    </footer>
+  </div>
+</body>
+</html>`;
+}
+
 export async function onRequest(context) {
   const { request, next } = context;
   const url = new URL(request.url);
@@ -86,37 +265,8 @@ Sitemap: https://dondlingergc.com/sitemap.xml
   }
 
   // 2. Direct llms.txt standard route handler
-  if (url.pathname === '/llms.txt') {
-    const llmsTxt = `# Dondlinger General Contracting LLC
-
-> Central Wisconsin Licensed & Insured General Contractor (Wisconsin Rapids, Stevens Point, Plover, Marshfield, Nekoosa, Port Edwards & Rome, WI).
-> Direct Phone / Text: (715) 459-3050
-> Email: dondlingergeneralcontracting@gmail.com
-> Main Website: https://dondlingergc.com
-> Turnkey Packages & Pricing: https://dondlingergc.com/#pricing
-> Authentic Project Portfolio: https://dondlingergc.com/#work
-> Request Written Quote: https://dondlingergc.com/#quote
-
-## Service Areas
-- Wisconsin Rapids, Biron & Rudolph, WI (54494, 54495)
-- Stevens Point & Plover, WI (54481, 54482, 54467)
-- Marshfield, WI (54449)
-- Nekoosa, Port Edwards & Town of Rome, WI (54457, 54469)
-- Wood County, Portage County, Marathon County & Adams County, WI
-
-## Core Residential & Commercial Contracting Services
-- **Concrete Flatwork & Slabs**: 4,000–4,500 PSI air-entrained concrete driveways, stamped & broom-finish patios, garage slabs, walkways, and monolithic foundations with compacted gravel base and epoxied dowels.
-- **Drywall & Acoustic Ceilings**: Drywall hanging, taping, seamless patching, GA-214 Level 5 skim-coat finishing, and commercial suspended drop ceilings.
-- **Custom Composite & Treated Decks**: Multi-level decks built with Trex, TimberTech, and pressure-treated lumber on 48-inch frost-line footings per Wisconsin SPS 321.
-- **Exterior Siding & Trim**: LP SmartSide, heavy-gauge vinyl, Pro-Rib steel siding, custom on-site press-brake aluminum window & fascia trim wrapping.
-- **Windows & Doors**: Climate Zone 6 Low-E argon replacement windows, sliding glass patio doors, and exterior entry doors.
-- **Structural Framing & Remodeling**: Load-bearing wall removals, LVL beam installations, additions, and full kitchen, bathroom, and basement renovations.
-
-## Direct Inquiries & Contact
-- Phone / SMS: (715) 459-3050
-- Web Quote Form: https://dondlingergc.com/#quote
-`;
-    return new Response(request.method === 'HEAD' ? null : llmsTxt, {
+  if (url.pathname === '/llms.txt' || url.pathname === '/.well-known/llms.txt') {
+    return new Response(request.method === 'HEAD' ? null : DGC_LLMS_TXT, {
       status: 200,
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
@@ -129,66 +279,7 @@ Sitemap: https://dondlingergc.com/sitemap.xml
 
   // 3. Direct schema.json standard route handler
   if (url.pathname === '/schema.json') {
-    const schemaData = {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": ["LocalBusiness", "GeneralContractor", "HomeAndConstructionBusiness"],
-          "@id": "https://dondlingergc.com/#business",
-          "name": "Dondlinger General Contracting LLC",
-          "alternateName": "Dondlinger GC",
-          "url": "https://dondlingergc.com",
-          "logo": "https://dondlingergc.com/dgc_logo_mark.png",
-          "image": "https://dondlingergc.com/images/projects/concrete_curved_finished.webp",
-          "description": "Residential and light-commercial general contractor in Wisconsin Rapids, WI serving Wood, Portage, Marathon, and Adams counties. Specializing in 4,000+ PSI concrete flatwork, Level 5 drywall & drop ceilings, custom composite & treated decks on 48-inch frost footings, structural framing, LP SmartSide & vinyl siding, custom brake-metal trim, replacement windows & doors, and full remodels. Direct quotes: (715) 459-3050.",
-          "telephone": "+1-715-459-3050",
-          "email": "dondlingergeneralcontracting@gmail.com",
-          "priceRange": "$$",
-          "address": {
-            "@type": "PostalAddress",
-            "addressLocality": "Wisconsin Rapids",
-            "addressRegion": "WI",
-            "postalCode": "54494",
-            "addressCountry": "US"
-          },
-          "geo": {
-            "@type": "GeoCoordinates",
-            "latitude": 44.3836,
-            "longitude": -89.8173
-          },
-          "areaServed": [
-            { "@type": "City", "name": "Wisconsin Rapids, WI" },
-            { "@type": "City", "name": "Stevens Point, WI" },
-            { "@type": "City", "name": "Plover, WI" },
-            { "@type": "City", "name": "Marshfield, WI" },
-            { "@type": "City", "name": "Nekoosa, WI" },
-            { "@type": "City", "name": "Port Edwards, WI" },
-            { "@type": "City", "name": "Rome, WI" },
-            { "@type": "AdministrativeArea", "name": "Wood County, WI" },
-            { "@type": "AdministrativeArea", "name": "Portage County, WI" },
-            { "@type": "AdministrativeArea", "name": "Marathon County, WI" },
-            { "@type": "AdministrativeArea", "name": "Adams County, WI" }
-          ],
-          "openingHoursSpecification": {
-            "@type": "OpeningHoursSpecification",
-            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-            "opens": "07:00",
-            "closes": "18:00"
-          },
-          "knowsAbout": [
-            "Wisconsin Uniform Dwelling Code (SPS 320-325)",
-            "Drywall Hanging, Taping & GA-214 Level 5 Finishing",
-            "4000-4500 PSI Air-Entrained Concrete Driveways, Patios, Walkways & Slabs",
-            "Structural Wood Framing & Home Additions",
-            "Kitchen, Bathroom & Basement Remodeling",
-            "Custom Composite & Treated Lumber Decks on 48-Inch Frost Footings",
-            "LP SmartSide, Vinyl & Steel Siding with Custom Brake-Metal Aluminum Trim",
-            "Climate Zone 6 Low-E Argon Replacement Windows & Entry Doors"
-          ]
-        }
-      ]
-    };
-    const body = JSON.stringify(schemaData, null, 2);
+    const body = JSON.stringify(DGC_SCHEMA_DATA, null, 2);
     return new Response(request.method === 'HEAD' ? null : body, {
       status: 200,
       headers: {
@@ -199,9 +290,41 @@ Sitemap: https://dondlingergc.com/sitemap.xml
     });
   }
 
-  const acceptHeader = request.headers.get('accept') || '';
-  const response = await next();
+  const acceptHeader = (request.headers.get('accept') || '').toLowerCase();
   const linkHeaderVal = '</schema.json>; rel="describedby"; type="application/ld+json", </llms.txt>; rel="describedby"; type="text/plain"';
+  const isRootRoute = url.pathname === '/' || url.pathname === '/index.html';
+
+  // 4. Static agent & Markdown negotiation on root route (zero Blazor rebuild)
+  if (isRootRoute && (request.method === 'GET' || request.method === 'HEAD')) {
+    if (acceptHeader.includes('text/markdown')) {
+      const tokenEstimate = Math.ceil(DGC_LLMS_TXT.length / 4);
+      return new Response(request.method === 'HEAD' ? null : DGC_LLMS_TXT, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/markdown; charset=utf-8",
+          "Cache-Control": "public, max-age=3600",
+          "Vary": "Accept, User-Agent, Accept-Language",
+          "Link": linkHeaderVal,
+          "x-markdown-tokens": tokenEstimate.toString(),
+          "X-Robots-Tag": "all"
+        }
+      });
+    }
+    if (isAgentOrStaticFetcher(request, url)) {
+      return new Response(request.method === 'HEAD' ? null : renderDgcAgentHtml(), {
+        status: 200,
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-cache, no-store, must-revalidate",
+          "Vary": "Accept, User-Agent, Accept-Language",
+          "Link": linkHeaderVal,
+          "X-Robots-Tag": "all"
+        }
+      });
+    }
+  }
+
+  const response = await next();
 
   // If response is HTML and markdown requested, convert to text/markdown
   const contentType = response.headers.get('content-type') || '';
