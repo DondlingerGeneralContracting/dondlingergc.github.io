@@ -70,13 +70,22 @@ function isAgentOrStaticFetcher(request, url) {
 
 const DGC_LLMS_TXT = `# Dondlinger General Contracting LLC
 
-> Central Wisconsin Licensed & Insured General Contractor (Wisconsin Rapids, Stevens Point, Plover, Marshfield, Nekoosa, Port Edwards & Rome, WI).
+> Wisconsin DSPS Licensed & Insured General Contractor (License #062100656 - DC, Active, Granted 2021-06-08, Expires 2027-10-15, 0 Orders — Official Verification: https://license.wi.gov/s/licenseView?id=0cE3d000000XcRIEAK).
+> Serving Wisconsin Rapids, Stevens Point, Plover, Marshfield, Nekoosa, Port Edwards & Town of Rome, WI.
 > Direct Phone / Text: (715) 459-3050
 > Email: dondlingergeneralcontracting@gmail.com
 > Main Website: https://dondlingergc.com
+> Full Trade Spec: https://dondlingergc.com/llms-full.txt
+> Structured Data (JSON-LD): https://dondlingergc.com/schema.json
 > Turnkey Packages & Pricing: https://dondlingergc.com/#pricing
 > Authentic Project Portfolio: https://dondlingergc.com/#work
 > Request Written Quote: https://dondlingergc.com/#quote
+
+## Licensure & Wisconsin Code Compliance
+- **Wisconsin DSPS Dwelling Contractor License**: \`062100656 - DC\` (Regular, Active, Eligible to Practice, 0 Disciplinary Orders)
+- **Granted / Expiration**: 2021-06-08 through 2027-10-15
+- **Government Verification URL**: https://license.wi.gov/s/licenseView?id=0cE3d000000XcRIEAK
+- **Code & Contract Standards**: Built to WI SPS 320–325 Uniform Dwelling Code; written proposals compliant with WI ATCP 110 Home Improvement Trade Practices and Wis. Stat. § 779.02.
 
 ## Service Areas
 - Wisconsin Rapids, Biron & Rudolph, WI (54494, 54495)
@@ -87,16 +96,17 @@ const DGC_LLMS_TXT = `# Dondlinger General Contracting LLC
 
 ## Core Residential & Commercial Contracting Services
 - **Concrete Flatwork & Slabs**: 4,000–4,500 PSI air-entrained concrete driveways, stamped & broom-finish patios, garage slabs, walkways, and monolithic foundations with compacted gravel base and epoxied dowels.
-- **Drywall & Acoustic Ceilings**: Drywall hanging, taping, seamless patching, GA-214 Level 5 skim-coat finishing, and commercial suspended drop ceilings.
+- **Drywall, Steel & Acoustic Ceilings**: Drywall hanging, taping, seamless patching, GA-214 Level 5 skim-coat finishing, Pro-Rib steel garage/shop ceilings, and commercial 15/16" suspended drop ceilings.
 - **Custom Composite & Treated Decks**: Multi-level decks built with Trex, TimberTech, and pressure-treated lumber on 48-inch frost-line footings per Wisconsin SPS 321.
-- **Exterior Siding & Trim**: LP SmartSide, heavy-gauge vinyl, Pro-Rib steel siding, custom on-site press-brake aluminum window & fascia trim wrapping.
-- **Windows & Doors**: Climate Zone 6 Low-E argon replacement windows, sliding glass patio doors, and exterior entry doors.
-- **Structural Framing & Remodeling**: Load-bearing wall removals, LVL beam installations, additions, and full kitchen, bathroom, and basement renovations.
+- **Exterior Siding, Roofing & Trim**: LP SmartSide, heavy-gauge vinyl, Pro-Rib steel siding, architectural laminate shingles with ice & water shield, and custom on-site press-brake aluminum window & fascia trim wrapping.
+- **Windows & Doors**: Climate Zone 6 Low-E argon replacement windows (U <= 0.27), sliding glass patio doors, and pre-hung exterior entry doors.
+- **Structural Framing, Additions & Remodeling**: Load-bearing wall removals, LVL beam installations, additions, attic loft conversions, custom shop cabinetry, and full kitchen, bathroom, and basement renovations.
 
 ## Direct Inquiries & Contact
 - Phone / SMS: (715) 459-3050
 - Email: dondlingergeneralcontracting@gmail.com
 - Web Quote Form: https://dondlingergc.com/#quote
+- Online Intake & Photos: https://dondlingergc.com/intake
 `;
 
 const DGC_SCHEMA_DATA = {
@@ -122,6 +132,28 @@ const DGC_SCHEMA_DATA = {
       "telephone": "+1-715-459-3050",
       "email": "dondlingergeneralcontracting@gmail.com",
       "priceRange": "$$",
+      "founder": {
+        "@type": "Person",
+        "name": "John Dondlinger"
+      },
+      "foundingDate": "2021-06-08",
+      "sameAs": [
+        "https://license.wi.gov/s/licenseView?id=0cE3d000000XcRIEAK"
+      ],
+      "hasCredential": {
+        "@type": "EducationalOccupationalCredential",
+        "name": "Wisconsin DSPS Dwelling Contractor License (062100656 - DC)",
+        "credentialCategory": "license",
+        "identifier": "062100656 - DC",
+        "dateCreated": "2021-06-08",
+        "expires": "2027-10-15",
+        "url": "https://license.wi.gov/s/licenseView?id=0cE3d000000XcRIEAK",
+        "recognizedBy": {
+          "@type": "GovernmentOrganization",
+          "name": "Wisconsin Department of Safety and Professional Services (DSPS)",
+          "url": "https://license.wi.gov/"
+        }
+      },
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Wisconsin Rapids",
@@ -155,13 +187,53 @@ const DGC_SCHEMA_DATA = {
       },
       "knowsAbout": [
         "Wisconsin Uniform Dwelling Code (SPS 320-325)",
+        "Wisconsin ATCP 110 Home Improvement Trade Practices",
         "Drywall Hanging, Taping & GA-214 Level 5 Finishing",
         "4000-4500 PSI Air-Entrained Concrete Driveways, Patios, Walkways & Slabs",
-        "Structural Wood Framing & Home Additions",
+        "Structural Wood Framing, Attic Loft Conversions & Home Additions",
         "Kitchen, Bathroom & Basement Remodeling",
         "Custom Composite & Treated Lumber Decks on 48-Inch Frost Footings",
         "LP SmartSide, Vinyl & Steel Siding with Custom Brake-Metal Aluminum Trim",
+        "Architectural Shingle Roofing & Ice and Water Shield",
         "Climate Zone 6 Low-E Argon Replacement Windows & Entry Doors"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://dondlingergc.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Dondlinger General Contracting LLC licensed and insured in Wisconsin?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Dondlinger General Contracting LLC holds active Wisconsin DSPS Dwelling Contractor License #062100656 - DC (granted 2021-06-08, current through 2027-10-15, zero disciplinary orders, verifiable at https://license.wi.gov/s/licenseView?id=0cE3d000000XcRIEAK) and carries general liability insurance. Work follows WI SPS 320-325 and WI ATCP 110."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What areas in Central Wisconsin does Dondlinger General Contracting serve?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Based in Wisconsin Rapids (54494), Dondlinger General Contracting LLC serves Wisconsin Rapids, Biron, Rudolph, Port Edwards, Nekoosa, Town of Rome, Stevens Point, Plover, Marshfield, and surrounding Wood, Portage, Marathon, and Adams County communities."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What concrete and footing specs do you use for Wisconsin winters?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Exterior flatwork uses 4,000–4,500 PSI air-entrained concrete on compacted gravel base with rebar/mesh reinforcement and epoxied dowels. Structural and deck footings are placed at 48-inch frost depth per Wisconsin SPS 321."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I request a written quote or send project plans?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Call or text (715) 459-3050, email PDF plans to dondlingergeneralcontracting@gmail.com, or submit your scope and photos at https://dondlingergc.com/intake."
+          }
+        }
       ]
     }
   ]
@@ -225,9 +297,9 @@ function renderDgcAgentHtml() {
         <img class="brand-logo" src="https://dondlingergc.com/dgc_logo_mark.png" alt="Dondlinger General Contracting LLC" width="56" height="48" />
         <div class="brand-label">DONDLINGER GENERAL CONTRACTING LLC</div>
       </div>
-      <div class="badge">WISCONSIN SPS 321 CERTIFIED • LICENSED &amp; INSURED GENERAL CONTRACTOR</div>
+      <div class="badge">WI DSPS LICENSE #062100656 - DC (ACTIVE) • SPS 321 CERTIFIED • INSURED</div>
       <h1>Dondlinger General Contracting LLC — Built to Hold Up Through Wisconsin Winters</h1>
-      <p class="lead">Residential and light-commercial general contractor based in Wisconsin Rapids, WI serving Wood, Portage, Marathon, and Adams counties. Direct written quotes by phone or text at <a href="tel:7154593050">(715) 459-3050</a> or <a href="mailto:dondlingergeneralcontracting@gmail.com">dondlingergeneralcontracting@gmail.com</a>.</p>
+      <p class="lead">Wisconsin DSPS Licensed Dwelling Contractor (<strong>#062100656 - DC</strong>, active since 2021-06-08, current through 2027-10-15, 0 orders — <a href="https://license.wi.gov/s/licenseView?id=0cE3d000000XcRIEAK" target="_blank" rel="noopener noreferrer">verify on license.wi.gov</a>) based in Wisconsin Rapids, WI serving Wood, Portage, Marathon, and Adams counties. Direct written quotes by phone or text at <a href="tel:7154593050">(715) 459-3050</a> or <a href="mailto:dondlingergeneralcontracting@gmail.com">dondlingergeneralcontracting@gmail.com</a>.</p>
       <div class="cta">
         <a class="primary" href="tel:7154593050">Call or Text (715) 459-3050</a>
         <a class="secondary" href="/?app=1#quote">Request Written Quote</a>
@@ -261,8 +333,8 @@ function renderDgcAgentHtml() {
       </section>
     </main>
     <footer>
-      <div><strong>Dondlinger General Contracting LLC</strong> · Wisconsin Rapids, WI 54494</div>
-      <div>Machine-readable endpoints: <a href="/llms.txt">/llms.txt</a> · <a href="/schema.json">/schema.json</a> · <a href="/sitemap.xml">/sitemap.xml</a></div>
+      <div><strong>Dondlinger General Contracting LLC</strong> · Wisconsin Rapids, WI 54494 · WI DSPS #062100656 - DC</div>
+      <div>Machine-readable endpoints: <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a> · <a href="/schema.json">/schema.json</a> · <a href="/sitemap.xml">/sitemap.xml</a></div>
     </footer>
   </div>
 </body>
@@ -277,27 +349,33 @@ export async function onRequest(context) {
   if (
     url.pathname.includes('%2525') ||
     url.pathname.length > 200 ||
+    /^\/api\/.*\.html?$/i.test(url.pathname) ||
     /\.(csv|env|git|sql|bak|php|ini|py|sln|toml|log)$/i.test(url.pathname)
   ) {
     return new Response('Not Found', {
       status: 404,
       headers: {
         'Content-Type': 'text/plain; charset=utf-8',
-        'Cache-Control': 'no-store, max-age=0'
+        'Cache-Control': 'no-store, max-age=0',
+        'X-Robots-Tag': 'noindex, nofollow'
       }
     });
   }
 
-  // 0b. Canonical *.pages.dev 301 + /contact clean route + preview noindex
+  // 0b. Canonical *.pages.dev 301 + calc.dondlingergc.com -> /calc/ + /contact clean route + preview noindex
+  const host = url.hostname.toLowerCase();
+  if (host === 'calc.dondlingergc.com' || host === 'pourready.pages.dev') {
+    const dest = new URL(url.pathname === '/' || url.pathname === '/index.html' ? '/calc/' : (url.pathname.startsWith('/calc') ? url.pathname : `/calc${url.pathname}`), 'https://dondlingergc.com');
+    dest.search = url.search;
+    return Response.redirect(dest.toString(), 301);
+  }
   const CANONICAL_HOSTS = {
     'dondlingergc-github-io.pages.dev': 'dondlingergc.com',
-    'pourready.pages.dev': 'calc.dondlingergc.com',
     'cgmusicalcomp.pages.dev': 'cgmusiccomp.dondlingergc.com',
     'cgmusiccomp.pages.dev': 'cgmusiccomp.dondlingergc.com',
     'wazweather.pages.dev': 'wazweather.dondlingergc.com',
     'pinner.pages.dev': 'pinner.dondlingergc.com',
   };
-  const host = url.hostname.toLowerCase();
   if (CANONICAL_HOSTS[host]) {
     url.hostname = CANONICAL_HOSTS[host];
     return Response.redirect(url.toString(), 301);

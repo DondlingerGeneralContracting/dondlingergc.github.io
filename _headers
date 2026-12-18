@@ -118,3 +118,7 @@
   Cross-Origin-Resource-Policy: cross-origin
   Cache-Control: public, max-age=3600, s-maxage=86400
 
+/api/*
+  X-Robots-Tag: noindex, nofollow
+
+
