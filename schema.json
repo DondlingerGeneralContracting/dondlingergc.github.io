@@ -8,9 +8,18 @@
       "legalName": "Dondlinger General Contracting LLC",
       "alternateName": "Dondlinger General Contracting & Digital Database",
       "url": "https://dondlingergc.com",
-      "logo": "https://dondlingergc.com/assets/images/logo.png",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://dondlingergc.com/#logo",
+        "url": "https://dondlingergc.com/dgc_logo_mark.png",
+        "contentUrl": "https://dondlingergc.com/dgc_logo_mark.png",
+        "width": 200,
+        "height": 172,
+        "caption": "Dondlinger General Contracting LLC"
+      },
       "image": [
-        "https://dondlingergc.com/assets/hero-contracting.jpg"
+        "https://dondlingergc.com/dgc_logo_mark.png",
+        "https://dondlingergc.com/images/projects/concrete_curved_finished.webp"
       ],
       "telephone": "+1-715-459-3050",
       "email": "dondlingergeneralcontracting@gmail.com",

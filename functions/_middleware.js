@@ -108,7 +108,15 @@ const DGC_SCHEMA_DATA = {
       "name": "Dondlinger General Contracting LLC",
       "alternateName": "Dondlinger GC",
       "url": "https://dondlingergc.com",
-      "logo": "https://dondlingergc.com/dgc_logo_mark.png",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://dondlingergc.com/#logo",
+        "url": "https://dondlingergc.com/dgc_logo_mark.png",
+        "contentUrl": "https://dondlingergc.com/dgc_logo_mark.png",
+        "width": 200,
+        "height": 172,
+        "caption": "Dondlinger General Contracting LLC"
+      },
       "image": "https://dondlingergc.com/images/projects/concrete_curved_finished.webp",
       "description": "Residential and light-commercial general contractor in Wisconsin Rapids, WI serving Wood, Portage, Marathon, and Adams counties. Specializing in 4,000+ PSI concrete flatwork, Level 5 drywall & drop ceilings, custom composite & treated decks on 48-inch frost footings, structural framing, LP SmartSide & vinyl siding, custom brake-metal trim, replacement windows & doors, and full remodels. Direct quotes: (715) 459-3050.",
       "telephone": "+1-715-459-3050",
@@ -170,6 +178,7 @@ function renderDgcAgentHtml() {
   <link rel="canonical" href="https://dondlingergc.com/" />
   <link rel="alternate" type="text/plain" href="/llms.txt" />
   <meta name="theme-color" content="#090d11" />
+  <link rel="icon" href="https://dondlingergc.com/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" href="https://dondlingergc.com/dgc_logo_mark.png" />
   <link rel="shortcut icon" type="image/png" href="https://dondlingergc.com/dgc_logo_mark.png" />
   <link rel="apple-touch-icon" href="https://dondlingergc.com/dgc_logo_mark.png" />
@@ -179,6 +188,9 @@ function renderDgcAgentHtml() {
   <meta property="og:description" content="Licensed &amp; insured general contractor serving Wisconsin Rapids, Stevens Point, Plover &amp; Marshfield. Concrete, framing, siding, drywall, decks &amp; remodels. Call or text (715) 459-3050." />
   <meta property="og:url" content="https://dondlingergc.com/" />
   <meta property="og:image" content="https://dondlingergc.com/dgc_logo_mark.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="200" />
+  <meta property="og:image:height" content="172" />
   <meta property="og:image:alt" content="Dondlinger General Contracting LLC logo" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Dondlinger General Contracting LLC | Central WI General Contractor" />
