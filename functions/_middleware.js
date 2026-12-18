@@ -170,11 +170,28 @@ function renderDgcAgentHtml() {
   <link rel="canonical" href="https://dondlingergc.com/" />
   <link rel="alternate" type="text/plain" href="/llms.txt" />
   <meta name="theme-color" content="#090d11" />
+  <link rel="icon" type="image/png" href="https://dondlingergc.com/dgc_logo_mark.png" />
+  <link rel="shortcut icon" type="image/png" href="https://dondlingergc.com/dgc_logo_mark.png" />
+  <link rel="apple-touch-icon" href="https://dondlingergc.com/dgc_logo_mark.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Dondlinger General Contracting LLC" />
+  <meta property="og:title" content="Dondlinger General Contracting LLC | Central WI General Contractor" />
+  <meta property="og:description" content="Licensed &amp; insured general contractor serving Wisconsin Rapids, Stevens Point, Plover &amp; Marshfield. Concrete, framing, siding, drywall, decks &amp; remodels. Call or text (715) 459-3050." />
+  <meta property="og:url" content="https://dondlingergc.com/" />
+  <meta property="og:image" content="https://dondlingergc.com/dgc_logo_mark.png" />
+  <meta property="og:image:alt" content="Dondlinger General Contracting LLC logo" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Dondlinger General Contracting LLC | Central WI General Contractor" />
+  <meta name="twitter:description" content="Licensed &amp; insured general contractor in Wisconsin Rapids, WI. Call or text (715) 459-3050." />
+  <meta name="twitter:image" content="https://dondlingergc.com/dgc_logo_mark.png" />
   <script type="application/ld+json">${JSON.stringify(DGC_SCHEMA_DATA)}</script>
   <style>
     :root { color-scheme: dark; }
     body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #090d11; color: #f1f5f9; line-height: 1.6; padding: 24px 16px 56px; }
     .wrap { max-width: 880px; margin: 0 auto; }
+    .brand-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .brand-logo { width: 56px; height: auto; display: block; border-radius: 6px; }
+    .brand-label { font-size: 0.92rem; font-weight: 800; letter-spacing: 0.04em; color: #f8fafc; }
     .badge { display: inline-block; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; color: #22c55e; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.35); padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
     h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; margin: 0 0 12px; }
     h2 { font-size: 1.3rem; margin: 28px 0 10px; color: #86efac; }
@@ -192,6 +209,10 @@ function renderDgcAgentHtml() {
 <body>
   <div class="wrap">
     <main>
+      <div class="brand-row">
+        <img class="brand-logo" src="https://dondlingergc.com/dgc_logo_mark.png" alt="Dondlinger General Contracting LLC" width="56" height="48" />
+        <div class="brand-label">DONDLINGER GENERAL CONTRACTING LLC</div>
+      </div>
       <div class="badge">WISCONSIN SPS 321 CERTIFIED • LICENSED &amp; INSURED GENERAL CONTRACTOR</div>
       <h1>Dondlinger General Contracting LLC — Built to Hold Up Through Wisconsin Winters</h1>
       <p class="lead">Residential and light-commercial general contractor based in Wisconsin Rapids, WI serving Wood, Portage, Marathon, and Adams counties. Direct written quotes by phone or text at <a href="tel:7154593050">(715) 459-3050</a> or <a href="mailto:dondlingergeneralcontracting@gmail.com">dondlingergeneralcontracting@gmail.com</a>.</p>
@@ -240,9 +261,51 @@ export async function onRequest(context) {
   const { request, next } = context;
   const url = new URL(request.url);
 
-  // 0. Block internal schema/script/config files from public access
-  if (/\.(sql|py|sln|toml|env|bak|log)$/i.test(url.pathname)) {
-    return new Response('Not Found', { status: 404 });
+  // 0. Block double-encoded, overlong, or non-page probe/internal paths (no SPA HTML fallback)
+  if (
+    url.pathname.includes('%2525') ||
+    url.pathname.length > 200 ||
+    /\.(csv|env|git|sql|bak|php|ini|py|sln|toml|log)$/i.test(url.pathname)
+  ) {
+    return new Response('Not Found', {
+      status: 404,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-store, max-age=0'
+      }
+    });
+  }
+
+  // 0b. Canonical *.pages.dev 301 + /contact clean route + preview noindex
+  const CANONICAL_HOSTS = {
+    'dondlingergc-github-io.pages.dev': 'dondlingergc.com',
+    'pourready.pages.dev': 'calc.dondlingergc.com',
+    'cgmusicalcomp.pages.dev': 'cgmusiccomp.dondlingergc.com',
+    'cgmusiccomp.pages.dev': 'cgmusiccomp.dondlingergc.com',
+    'wazweather.pages.dev': 'wazweather.dondlingergc.com',
+    'pinner.pages.dev': 'pinner.dondlingergc.com',
+  };
+  const host = url.hostname.toLowerCase();
+  if (CANONICAL_HOSTS[host]) {
+    url.hostname = CANONICAL_HOSTS[host];
+    return Response.redirect(url.toString(), 301);
+  }
+  if (host === 'dondlingergc.com') {
+    if (url.pathname === '/current/contact.html') {
+      url.pathname = '/contact';
+      return Response.redirect(url.toString(), 301);
+    }
+    if (url.pathname === '/contact' || url.pathname === '/contact/') {
+      const assetUrl = new URL('/current/contact.html', url.origin);
+      assetUrl.search = url.search;
+      return context.env.ASSETS.fetch(new Request(assetUrl.toString(), context.request));
+    }
+  }
+  if (host.endsWith('.pages.dev') || host === 'dev.dondlingergc.com') {
+    const res = await context.next();
+    const wrapped = new Response(res.body, res);
+    wrapped.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return wrapped;
   }
 
   // 1. Strict RFC 9309 robots.txt route handler
@@ -286,6 +349,31 @@ Sitemap: https://dondlingergc.com/sitemap.xml
         "Content-Type": "application/ld+json; charset=utf-8",
         "Cache-Control": "public, max-age=3600, s-maxage=86400",
         "Access-Control-Allow-Origin": "*"
+      }
+    });
+  }
+
+  // 3b. Agent discovery manifest (HTTP tools backed by real /api routes; see /openapi.json)
+  if (url.pathname === '/.well-known/mcp.json') {
+    const manifest = {
+      name: 'Dondlinger General Contracting LLC',
+      description: 'Licensed general contractor in Wisconsin Rapids, WI. HTTP tools for quote intake and assistant chat.',
+      transport: 'http-openapi',
+      openapi: 'https://dondlingergc.com/openapi.json',
+      llms_txt: 'https://dondlingergc.com/llms.txt',
+      schema_org: 'https://dondlingergc.com/schema.json',
+      tools: [
+        { name: 'submit_lead_intake', description: 'Submit a quote request (name and contact required; service and notes optional).', method: 'POST', url: 'https://dondlingergc.com/api/intake', input: { type: 'object', required: ['name', 'contact'], properties: { name: { type: 'string' }, contact: { type: 'string' }, service: { type: 'string' }, notes: { type: 'string' } } } },
+        { name: 'chat_with_assistant', description: 'Ask the Dondlinger assistant about services and apps.', method: 'POST', url: 'https://dondlingergc.com/api/chat', input: { type: 'object', required: ['message'], properties: { message: { type: 'string' } } } },
+        { name: 'get_health', description: 'Edge deployment health check.', method: 'GET', url: 'https://dondlingergc.com/api/health' }
+      ]
+    };
+    return new Response(request.method === 'HEAD' ? null : JSON.stringify(manifest, null, 2), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600, s-maxage=86400',
+        'Access-Control-Allow-Origin': '*'
       }
     });
   }
