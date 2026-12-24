@@ -1,9 +1,10 @@
-# Dondlinger General Contracting LLC — Public Crawler & AI Ingestion Policy
+# Dondlinger General Contracting LLC — Public Crawler & AI Search Policy
 User-agent: *
 Allow: /
-Allow: /hive/
 Allow: /llms.txt
-Allow: /hive/llms-full.txt
+Allow: /llms-full.txt
+Allow: /projects.html
+Allow: /intake.html
 Allow: /calc/
 
 User-agent: Googlebot
@@ -55,4 +56,3 @@ User-agent: CCBot
 Allow: /
 
 Sitemap: https://dondlingergc.com/sitemap.xml
-Sitemap: https://dondlingergc.com/hive/sitemap.xml
