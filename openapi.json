@@ -1,135 +1,105 @@
 {
-  "openapi": "3.0.3",
+  "openapi": "3.1.0",
   "info": {
-    "title": "Dondlinger Digital Database & Lead Ingestion API",
-    "version": "1.0.0",
-    "description": "API specification for Dondlinger Digital Database services, AI chat assistant, lead intake ingestion, and operational telemetry."
+    "title": "Dondlinger General Contracting LLC — Public & Agent API",
+    "version": "2.0.0",
+    "summary": "Central Wisconsin licensed general contractor takeoff calculator, portfolio, intake, and MCP server.",
+    "description": "Machine-readable REST & Streamable HTTP MCP endpoints for Dondlinger General Contracting LLC (WI DSPS Dwelling Contractor #062100656 - DC, Wisconsin Rapids, WI 54494).",
+    "contact": {
+      "name": "Dondlinger General Contracting LLC",
+      "url": "https://dondlingergc.com",
+      "email": "dondlingergeneralcontracting@gmail.com"
+    }
   },
   "servers": [
     {
       "url": "https://dondlingergc.com",
-      "description": "Production Edge Gateway"
+      "description": "Cloudflare Edge Production"
     }
   ],
   "paths": {
-    "/api/chat": {
-      "post": {
-        "summary": "AI Chat Assistant",
-        "description": "Interacts with Dondlinger Assistant for application routing and capability discovery.",
-        "operationId": "chatWithAssistant",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "message": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "message"
-                ]
-              }
-            }
-          }
-        },
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Check edge deployment health status",
         "responses": {
           "200": {
-            "description": "Chat response message",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "reply": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
+            "description": "Healthy edge status"
+          }
+        }
+      }
+    },
+    "/api/estimate": {
+      "get": {
+        "operationId": "getDefaultConcreteEstimate",
+        "summary": "Compute concrete slab/pier or framing takeoff via query parameters",
+        "responses": {
+          "200": {
+            "description": "Deterministic takeoff calculation result"
+          }
+        }
+      },
+      "post": {
+        "operationId": "calculateTakeoffEstimate",
+        "summary": "Compute deterministic WI SPS 321 concrete slab, 48-inch frost pier, rafter, or stair stringer takeoff",
+        "responses": {
+          "200": {
+            "description": "Deterministic takeoff result"
+          }
+        }
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "operationId": "listCompletedProjects",
+        "summary": "List completed Central Wisconsin construction projects",
+        "responses": {
+          "200": {
+            "description": "Project list from Cloudflare D1"
           }
         }
       }
     },
     "/api/intake": {
       "post": {
-        "summary": "Lead Intake Submission",
-        "description": "Ingests field contracting quote requests and contact information.",
-        "operationId": "submitLeadIntake",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string"
-                  },
-                  "contact": {
-                    "type": "string"
-                  },
-                  "service": {
-                    "type": "string"
-                  },
-                  "notes": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "name",
-                  "contact"
-                ]
-              }
-            }
-          }
-        },
+        "operationId": "submitProjectIntake",
+        "summary": "Submit a homeowner quote request or commercial GC subcontracting inquiry",
         "responses": {
           "200": {
-            "description": "Lead intake acknowledged",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "success": {
-                      "type": "boolean"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
+            "description": "Lead dispatched with reference ID"
           }
         }
       }
     },
-    "/api/health": {
-      "get": {
-        "summary": "Health Check",
-        "description": "Returns operational status of the edge deployment.",
-        "operationId": "getHealthStatus",
+    "/api/chat": {
+      "post": {
+        "operationId": "sendEstimatingChatMessage",
+        "summary": "Ask the DGC estimating assistant about trade specs, service radius, or rough ballparks",
         "responses": {
           "200": {
-            "description": "Operational",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "example": "ok"
-                    }
-                  }
-                }
-              }
-            }
+            "description": "Assistant reply and session transcript"
+          }
+        }
+      }
+    },
+    "/api/agent/register": {
+      "post": {
+        "operationId": "registerAutonomousAgent",
+        "summary": "Dynamically register an autonomous agent for scoped Bearer credentials (Auth.md)",
+        "responses": {
+          "200": {
+            "description": "Issued Bearer JWT token"
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "operationId": "mcpJsonRpc",
+        "summary": "Model Context Protocol (MCP) Streamable HTTP JSON-RPC 2.0 endpoint",
+        "responses": {
+          "200": {
+            "description": "JSON-RPC 2.0 response"
           }
         }
       }

@@ -10,8 +10,8 @@ const SPAM_RE =
   /dayside|apollo|seo audit|backlink|web design package|guest post|ranking service|ranking on google|increase traffic/i;
 
 const FRONTIER_AI_MODELS = [
-  '@cf/google/gemma-4-26b-a4b-it',
   '@cf/zai-org/glm-4.7-flash',
+  '@cf/google/gemma-4-26b-a4b-it',
   '@cf/qwen/qwen3.8-27b',
   '@cf/meta/llama-4-scout-17b-16e-instruct'
 ];
@@ -674,13 +674,16 @@ async function runContractorAssistant(args, runtimeCtx) {
             { role: 'system', content: sys },
             { role: 'user', content: question }
           ],
-          max_tokens: 240,
+          max_tokens: 1200,
           temperature: 0.3
         });
+        const msgContent = res?.choices?.[0]?.message?.content;
         const reply =
           (typeof res?.response === 'string' && res.response.trim()) ||
-          (typeof res?.choices?.[0]?.message?.content === 'string' && res.choices[0].message.content.trim()) ||
-          '';
+          (typeof msgContent === 'string' && msgContent.trim()) ||
+          (Array.isArray(msgContent)
+            ? msgContent.map((p) => (typeof p === 'string' ? p : p?.text || '')).join('').trim()
+            : '');
         if (reply) {
           return { ok: true, answer: reply, model, direct_phone: '(715) 459-3050' };
         }

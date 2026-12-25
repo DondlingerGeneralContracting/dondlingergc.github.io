@@ -6,8 +6,8 @@ const PERSONAL_CHAT_ID = '8104595144'; // Owner personal Telegram
 const OWNER_TAKEOVER_WINDOW_MS = 10 * 60 * 1000; // 10 minutes: AI yields once owner joins live
 
 const AI_MODELS = [
-  '@cf/google/gemma-4-26b-a4b-it',
   '@cf/zai-org/glm-4.7-flash',
+  '@cf/google/gemma-4-26b-a4b-it',
   '@cf/qwen/qwen3.8-27b',
   '@cf/meta/llama-4-scout-17b-16e-instruct'
 ];
@@ -281,7 +281,7 @@ CONVERSATION RULES:
             try {
               const aiResponse = await env.AI.run(model, {
                 messages: aiMessages,
-                max_tokens: 220,
+                max_tokens: 1200,
                 temperature: 0.4
               });
               const extracted = extractAiText(aiResponse);
