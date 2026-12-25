@@ -1,8 +1,11 @@
-# Dondlinger General Contracting LLC — Public Crawler & AI Search Policy
+# Dondlinger General Contracting LLC — Public Search, AI Agent & Content-Signal Policy
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /openapi.json
+Allow: /mcp
 Allow: /projects.html
 Allow: /intake.html
 Allow: /calc/
@@ -56,3 +59,4 @@ User-agent: CCBot
 Allow: /
 
 Sitemap: https://dondlingergc.com/sitemap.xml
+Agentmap: https://dondlingergc.com/.well-known/ai-catalog.json

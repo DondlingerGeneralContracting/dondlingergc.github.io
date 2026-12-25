@@ -76,4 +76,5 @@
 - **Online Quote Intake**: https://dondlingergc.com/intake.html
 - **PourReady Concrete & Framing Calculator**: https://dondlingergc.com/calc/index.html — Free client-side concrete cubic-yardage, footing, slab, rafter pitch, and stair stringer calculator.
 - **TAP (Time & Place)**: https://tap.dondlingergc.com — Client-side jobsite time and location verification tool.
-- **TimelineZLA**: https://timelinezla.dondlingergc.com — Offline-first daily construction log and PDF export tool.
+- **DGC Digital Storefront**: https://store.dondlingergc.com — Shop build manuals and digital contractor resources.
+- **MCP Server & OpenAPI 3.1**: https://dondlingergc.com/mcp & https://dondlingergc.com/openapi.json — Programmatic estimator, license verification, and intake endpoints.

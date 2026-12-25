@@ -9,7 +9,11 @@
   <meta name="description" content="Licensed &amp; insured general contractor serving Wisconsin Rapids, Stevens Point, Plover &amp; Marshfield. 4,000 PSI concrete flatwork, structural additions, siding, steel ceilings, drywall, decks &amp; remodels. Call or text (715) 459-3050.">
   <meta name="theme-color" content="#090d11">
   <link rel="canonical" href="https://dondlingergc.com/" />
-  <link rel="alternate" type="text/plain" title="LLM Summary" href="https://dondlingergc.com/llms.txt" />
+  <link rel="alternate" type="text/markdown" title="LLM Summary" href="https://dondlingergc.com/llms.txt" />
+  <link rel="api-catalog" type="application/linkset+json" href="https://dondlingergc.com/.well-known/api-catalog" />
+  <link rel="service-desc" type="application/openapi+json" href="https://dondlingergc.com/openapi.json" />
+  <link rel="service-doc" type="text/markdown" href="https://dondlingergc.com/auth.md" />
+  <link rel="mcp-server-card" type="application/mcp-server-card+json" href="https://dondlingergc.com/.well-known/mcp/server-card.json" />
   <link rel="icon" href="https://dondlingergc.com/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="https://dondlingergc.com/dgc_logo_mark.png">
   <link rel="shortcut icon" type="image/png" href="https://dondlingergc.com/dgc_logo_mark.png">
@@ -219,12 +223,20 @@
           </ul>
           <p style="margin:0 0 8px 0;"><strong>License &amp; Verification:</strong> Wisconsin DSPS Dwelling Contractor <strong>#062100656 - DC</strong> (Active, Granted 2021-06-08, Expires 2027-10-15, 0 Orders &mdash; <a href="https://license.wi.gov/s/licenseView?id=0cE3d000000XcRIEAK" target="_blank" rel="noopener noreferrer" style="color:#22c55e;">Verify on license.wi.gov</a>).</p>
           <p style="margin:0 0 8px 0;"><strong>Service Area:</strong> Wisconsin Rapids (54494, 54495), Biron, Port Edwards, Nekoosa, Grand Rapids, Saratoga, Rudolph, Stevens Point, Plover, Marshfield, and Wood, Portage, Adams &amp; Marathon Counties, WI.</p>
-          <p style="margin:0;"><strong>Direct Links:</strong> <a href="/projects.html" style="color:#22c55e;">Completed Projects</a> &bull; <a href="/intake.html" style="color:#22c55e;">Request a Quote</a> &bull; <a href="/calc/index.html" style="color:#22c55e;">Concrete &amp; Framing Calculator</a> &bull; <a href="/llms.txt" style="color:#22c55e;">Contractor Spec Sheet (llms.txt)</a></p>
+          <p style="margin:0;"><strong>Direct Links:</strong> <a href="/projects.html" style="color:#22c55e;">Completed Projects</a> &bull; <a href="/intake.html" style="color:#22c55e;">Request a Quote</a> &bull; <a href="/calc/index.html" style="color:#22c55e;">Concrete &amp; Framing Calculator</a> &bull; <a href="/llms.txt" style="color:#22c55e;">Contractor Spec Sheet (llms.txt)</a> &bull; <a href="/.well-known/mcp/server-card.json" style="color:#22c55e;">MCP Server</a></p>
+          <form toolname="submit_dgc_quote_inquiry" tooldescription="Request a written construction quote from Dondlinger General Contracting LLC in Central Wisconsin" action="/api/intake" method="POST" hidden aria-hidden="true">
+            <input type="text" name="name" required />
+            <input type="text" name="contact" required />
+            <input type="text" name="city" />
+            <input type="text" name="service" />
+            <textarea name="notes"></textarea>
+          </form>
         </section>
       </div>
     </main>
   </div>
 
+  <script src="js/webmcp.js" defer></script>
   <script src="js/dgc-bridge.js"></script>
   <script src="_framework/blazor.webassembly.66stpp682q.js" autostart="false"></script>
   <script src="js/blazor-boot.js"></script>

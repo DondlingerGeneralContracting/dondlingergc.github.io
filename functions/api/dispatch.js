@@ -106,7 +106,8 @@ export async function onRequest(context) {
 
   // Retrieve Telegram bot token & chat IDs strictly from environment secrets
   const BOT_TOKEN = env.TELEGRAM_BOT_TOKEN || '';
-  const GROUP_CHAT_ID = env.TELEGRAM_GROUP_CHAT_ID || '-1004418238851'; // Intake_Supergroup_DondlingerGC
+  const GROUP_CHAT_ID = env.TELEGRAM_GROUP_CHAT_ID || '-1005911492063'; // SnapTempo HQ Supergroup
+  const LEADS_THREAD_ID = Number(env.TELEGRAM_LEADS_THREAD_ID || '33'); // 🏡 DGC Client Leads
   const PERSONAL_CHAT_ID = env.TELEGRAM_CHAT_ID || '8104595144';
 
   const contentType = request.headers.get('content-type') || '';
@@ -365,34 +366,36 @@ export async function onRequest(context) {
 
     let telegramSuccess = false;
     let telegramResponse = null;
-    let threadId = null;
+    let threadId = GROUP_CHAT_ID === '-1005911492063' ? LEADS_THREAD_ID : null;
 
     const candidateTokens = [BOT_TOKEN].filter(Boolean);
 
-    // Step 1: Attempt to spawn a dedicated Telegram Forum Topic Thread for this lead in the supergroup
-    const cleanLead = (leadName && leadName !== 'General Inquiry' && leadName !== 'Hero Photo Quote')
-      ? leadName
-      : (contact && contact !== 'Not provided' ? contact : 'Direct Intake');
-    const topicPrefix = isContractor ? '📐 [B2B CONTRACTOR]' : '🏡 [CLIENT ESTIMATE]';
-    const topicTitle = `${topicPrefix} ${cleanLead} — Ref #${leadId}`;
+    // Step 1: Route to fixed 🏡 DGC Client Leads topic (#33) in SnapTempo HQ (fallback to createForumTopic only if custom group without fixed thread)
+    if (!threadId) {
+      const cleanLead = (leadName && leadName !== 'General Inquiry' && leadName !== 'Hero Photo Quote')
+        ? leadName
+        : (contact && contact !== 'Not provided' ? contact : 'Direct Intake');
+      const topicPrefix = isContractor ? '📐 [B2B CONTRACTOR]' : '🏡 [CLIENT ESTIMATE]';
+      const topicTitle = `${topicPrefix} ${cleanLead} — Ref #${leadId}`;
 
-    for (const token of candidateTokens) {
-      try {
-        const topicRes = await fetch(`https://api.telegram.org/bot${token}/createForumTopic`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: GROUP_CHAT_ID,
-            name: topicTitle.substring(0, 128)
-          })
-        });
-        const topicJson = await topicRes.json();
-        if (topicJson.ok && topicJson.result && topicJson.result.message_thread_id) {
-          threadId = topicJson.result.message_thread_id;
-          break;
+      for (const token of candidateTokens) {
+        try {
+          const topicRes = await fetch(`https://api.telegram.org/bot${token}/createForumTopic`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: GROUP_CHAT_ID,
+              name: topicTitle.substring(0, 128)
+            })
+          });
+          const topicJson = await topicRes.json();
+          if (topicJson.ok && topicJson.result && topicJson.result.message_thread_id) {
+            threadId = topicJson.result.message_thread_id;
+            break;
+          }
+        } catch (tErr) {
+          console.warn('Telegram createForumTopic attempt failed:', tErr);
         }
-      } catch (tErr) {
-        console.warn('Telegram createForumTopic attempt failed:', tErr);
       }
     }
 

@@ -54,12 +54,43 @@ async function sendAudioToTelegram(token, chatId, audioFile, caption, threadId =
   }
 }
 
+const INTAKE_IP_BUCKETS = new Map();
+
+function allowIntakeRateLimit(ip, maxPerHour = 8) {
+  const now = Date.now();
+  const windowMs = 60 * 60 * 1000;
+  const key = ip || 'unknown';
+  const list = (INTAKE_IP_BUCKETS.get(key) || []).filter((ts) => now - ts < windowMs);
+  if (list.length >= maxPerHour) {
+    INTAKE_IP_BUCKETS.set(key, list);
+    return false;
+  }
+  list.push(now);
+  INTAKE_IP_BUCKETS.set(key, list);
+  return true;
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
 
+  const clientIp = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || 'unknown';
+  if (!allowIntakeRateLimit(clientIp, 8)) {
+    return new Response(
+      JSON.stringify({
+        success: false,
+        error: 'Rate limit exceeded (max 8 inquiries per hour). Call or text (715) 459-3050 directly.'
+      }),
+      {
+        status: 429,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+      }
+    );
+  }
+
   // Retrieve Telegram bot token & chat IDs strictly from environment secrets
   const BOT_TOKEN = env.TELEGRAM_BOT_TOKEN;
-  const GROUP_CHAT_ID = env.TELEGRAM_GROUP_CHAT_ID || '-1004418238851'; // Intake_Supergroup_DondlingerGC
+  const GROUP_CHAT_ID = env.TELEGRAM_GROUP_CHAT_ID || '-1005911492063'; // SnapTempo HQ Supergroup
+  const LEADS_THREAD_ID = Number(env.TELEGRAM_LEADS_THREAD_ID || '33'); // 🏡 DGC Client Leads
   const PERSONAL_CHAT_ID = env.TELEGRAM_CHAT_ID || '8104595144';
 
   const contentType = request.headers.get('content-type') || '';
@@ -253,34 +284,36 @@ export async function onRequestPost(context) {
 
     let telegramSuccess = false;
     let telegramResponse = null;
-    let threadId = null;
+    let threadId = GROUP_CHAT_ID === '-1005911492063' ? LEADS_THREAD_ID : null;
 
     const candidateTokens = [BOT_TOKEN].filter(Boolean);
 
-    // Step 1: Attempt to spawn a dedicated Telegram Forum Topic Thread for this lead in the supergroup
-    const cleanLead = (leadName && leadName !== 'General Inquiry' && leadName !== 'Hero Photo Quote')
-      ? leadName
-      : (contact && contact !== 'Not provided' ? contact : 'Direct Intake');
-    const topicPrefix = isContractor ? '📐 [B2B CONTRACTOR]' : '🏡 [CLIENT ESTIMATE]';
-    const topicTitle = `${topicPrefix} ${cleanLead} — Ref #${leadId}`;
+    // Step 1: Route to fixed 🏡 DGC Client Leads topic (#33) in SnapTempo HQ (fallback to createForumTopic only if custom group without fixed thread)
+    if (!threadId) {
+      const cleanLead = (leadName && leadName !== 'General Inquiry' && leadName !== 'Hero Photo Quote')
+        ? leadName
+        : (contact && contact !== 'Not provided' ? contact : 'Direct Intake');
+      const topicPrefix = isContractor ? '📐 [B2B CONTRACTOR]' : '🏡 [CLIENT ESTIMATE]';
+      const topicTitle = `${topicPrefix} ${cleanLead} — Ref #${leadId}`;
 
-    for (const token of candidateTokens) {
-      try {
-        const topicRes = await fetch(`https://api.telegram.org/bot${token}/createForumTopic`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: GROUP_CHAT_ID,
-            name: topicTitle.substring(0, 128)
-          })
-        });
-        const topicJson = await topicRes.json();
-        if (topicJson.ok && topicJson.result && topicJson.result.message_thread_id) {
-          threadId = topicJson.result.message_thread_id;
-          break;
+      for (const token of candidateTokens) {
+        try {
+          const topicRes = await fetch(`https://api.telegram.org/bot${token}/createForumTopic`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: GROUP_CHAT_ID,
+              name: topicTitle.substring(0, 128)
+            })
+          });
+          const topicJson = await topicRes.json();
+          if (topicJson.ok && topicJson.result && topicJson.result.message_thread_id) {
+            threadId = topicJson.result.message_thread_id;
+            break;
+          }
+        } catch (tErr) {
+          console.warn('Telegram createForumTopic attempt failed:', tErr);
         }
-      } catch (tErr) {
-        console.warn('Telegram createForumTopic attempt failed:', tErr);
       }
     }
 

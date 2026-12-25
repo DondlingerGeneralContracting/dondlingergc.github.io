@@ -1,14 +1,15 @@
 // Cloudflare Pages Function: /api/chat
 // 3-Way Live Dispatch Chat: Client (Web) <-> Worker (Cloudflare Workers AI) <-> Owner (Telegram)
 
-const GROUP_CHAT_ID = '-1004418238851'; // Intake_Supergroup_DondlingerGC
+const GROUP_CHAT_ID = '-1005911492063'; // SnapTempo HQ Supergroup
 const PERSONAL_CHAT_ID = '8104595144'; // Owner personal Telegram
 const OWNER_TAKEOVER_WINDOW_MS = 10 * 60 * 1000; // 10 minutes: AI yields once owner joins live
 
 const AI_MODELS = [
-  '@cf/meta/llama-4-scout-17b-16e-instruct',
   '@cf/google/gemma-4-26b-a4b-it',
-  '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
+  '@cf/zai-org/glm-4.7-flash',
+  '@cf/qwen/qwen3.8-27b',
+  '@cf/meta/llama-4-scout-17b-16e-instruct'
 ];
 
 function extractAiText(res) {

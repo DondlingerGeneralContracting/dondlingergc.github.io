@@ -97,11 +97,39 @@
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600, s-maxage=86400
 
+/.well-known/*
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
+  Cache-Control: public, max-age=3600, s-maxage=86400
+
+/.well-known/api-catalog
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
+  Content-Type: application/linkset+json; charset=utf-8
+  Cache-Control: public, max-age=3600, s-maxage=86400
+
+/.well-known/mcp/server-card.json
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
+  Content-Type: application/mcp-server-card+json; charset=utf-8
+  Cache-Control: public, max-age=3600, s-maxage=86400
+
 /.well-known/mcp.json
   Access-Control-Allow-Origin: *
   Cross-Origin-Resource-Policy: cross-origin
   Content-Type: application/json; charset=utf-8
   Cache-Control: public, max-age=3600, s-maxage=86400
+
+/openapi.json
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=3600, s-maxage=86400
+
+/mcp
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
+  Cache-Control: no-store
 
 /robots.txt
   Access-Control-Allow-Origin: *

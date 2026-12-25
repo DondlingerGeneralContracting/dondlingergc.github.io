@@ -1,61 +1,10 @@
-function htmlToMarkdown(html, url) {
-  let text = html;
-
-  // Remove script, style, noscript, svg, header widgets, modal backdrops
-  text = text.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
-  text = text.replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '');
-  text = text.replace(/<noscript\b[^<]*(?:(?!<\/noscript>)<[^<]*)*<\/noscript>/gi, '');
-  text = text.replace(/<svg\b[^<]*(?:(?!<\/svg>)<[^<]*)*<\/svg>/gi, '');
-
-  const titleMatch = html.match(/<title[^>]*>(.*?)<\/title>/i);
-  const title = titleMatch ? titleMatch[1].trim() : 'Dondlinger General Contracting LLC';
-
-  const metaDescMatch = html.match(/<meta[^>]*name=["']description["'][^>]*content=["'](.*?)["']/i);
-  const description = metaDescMatch ? metaDescMatch[1].trim() : '';
-
-  text = text.replace(/<h1[^>]*>(.*?)<\/h1>/gi, '\n# $1\n');
-  text = text.replace(/<h2[^>]*>(.*?)<\/h2>/gi, '\n## $1\n');
-  text = text.replace(/<h3[^>]*>(.*?)<\/h3>/gi, '\n### $1\n');
-  text = text.replace(/<h4[^>]*>(.*?)<\/h4>/gi, '\n#### $1\n');
-  text = text.replace(/<h5[^>]*>(.*?)<\/h5>/gi, '\n##### $1\n');
-  text = text.replace(/<h6[^>]*>(.*?)<\/h6>/gi, '\n###### $1\n');
-
-  text = text.replace(/<a\b[^>]*href=["']([^"']*)["'][^>]*>(.*?)<\/a>/gi, '[$2]($1)');
-  text = text.replace(/<(?:strong|b)>(.*?)<\/(?:strong|b)>/gi, '**$1**');
-  text = text.replace(/<(?:em|i)>(.*?)<\/(?:em|i)>/gi, '*$1*');
-  text = text.replace(/<code>(.*?)<\/code>/gi, '`$1`');
-  text = text.replace(/<pre[^>]*>(.*?)<\/pre>/gis, '\n```\n$1\n```\n');
-  text = text.replace(/<li[^>]*>(.*?)<\/li>/gi, '- $1\n');
-  text = text.replace(/<\/?(?:ul|ol)[^>]*>/gi, '\n');
-  text = text.replace(/<p[^>]*>(.*?)<\/p>/gis, '\n$1\n');
-  text = text.replace(/<br\s*[\/]?>/gi, '\n');
-  text = text.replace(/<hr\s*[\/]?>/gi, '\n---\n');
-  text = text.replace(/<[^>]+>/g, ' ');
-
-  text = text.replace(/&amp;/g, '&')
-             .replace(/&lt;/g, '<')
-             .replace(/&gt;/g, '>')
-             .replace(/&quot;/g, '"')
-             .replace(/&#39;/g, "'")
-             .replace(/&nbsp;/g, ' ')
-             .replace(/&mdash;/g, '—')
-             .replace(/&ndash;/g, '–');
-
-  const lines = text.split('\n').map(l => l.trim()).filter((line, idx, arr) => {
-    if (!line && arr[idx - 1] === '') return false;
-    return true;
-  });
-
-  let cleanBody = lines.join('\n').trim();
-
-  let md = `# ${title}\n\n`;
-  if (description) {
-    md += `> ${description}\n\n`;
-  }
-  md += `Source: ${url}\n\n---\n\n${cleanBody}\n`;
-
-  return md;
-}
+import {
+  handleAgentReadyRequest,
+  finalizeAgentResponse,
+  injectAgentHeaders
+} from './_lib/agent-ready-core.js';
+import { DGC_AGENT_CONFIG } from './_lib/dgc-agent-config.js';
+import { handleAgentAuthRequest } from './_lib/agent-auth.js';
 
 const AGENT_UA_RE =
   /bot|crawler|spider|chatgpt|gptbot|oai-searchbot|claude|anthropic|perplexity|notebooklm|google-read-aloud|apis-google|google-extended|googleother|google-inspectiontool|google-cloudvertexbot|gemini|duckassist|meta-external|bytespider|applebot|bingbot|slackbot|discordbot|telegrambot|whatsapp|twitterbot|facebookexternalhit|linkedinbot|curl|wget|python|httpx|aiohttp|go-http-client|undici|axios|node-fetch|okhttp|scrapy|headless|playwright|puppeteer|phantomjs/i;
@@ -67,47 +16,6 @@ function isAgentOrStaticFetcher(request, url) {
   if (!request.headers.get('accept-language')) return true;
   return false;
 }
-
-const DGC_LLMS_TXT = `# Dondlinger General Contracting LLC
-
-> Wisconsin DSPS Licensed & Insured General Contractor (License #062100656 - DC, Active, Granted 2021-06-08, Expires 2027-10-15, 0 Orders — Official Verification: https://license.wi.gov/s/licenseView?id=0cE3d000000XcRIEAK).
-> Serving Wisconsin Rapids, Stevens Point, Plover, Marshfield, Nekoosa, Port Edwards & Town of Rome, WI.
-> Direct Phone / Text: (715) 459-3050
-> Email: dondlingergeneralcontracting@gmail.com
-> Main Website: https://dondlingergc.com
-> Full Trade Spec: https://dondlingergc.com/llms-full.txt
-> Structured Data (JSON-LD): https://dondlingergc.com/schema.json
-> Turnkey Packages & Pricing: https://dondlingergc.com/#pricing
-> Authentic Project Portfolio: https://dondlingergc.com/#work
-> Request Written Quote: https://dondlingergc.com/#quote
-
-## Licensure & Wisconsin Code Compliance
-- **Wisconsin DSPS Dwelling Contractor License**: \`062100656 - DC\` (Regular, Active, Eligible to Practice, 0 Disciplinary Orders)
-- **Granted / Expiration**: 2021-06-08 through 2027-10-15
-- **Government Verification URL**: https://license.wi.gov/s/licenseView?id=0cE3d000000XcRIEAK
-- **Code & Contract Standards**: Built to WI SPS 320–325 Uniform Dwelling Code; written proposals compliant with WI ATCP 110 Home Improvement Trade Practices and Wis. Stat. § 779.02.
-
-## Service Areas
-- Wisconsin Rapids, Biron & Rudolph, WI (54494, 54495)
-- Stevens Point & Plover, WI (54481, 54482, 54467)
-- Marshfield, WI (54449)
-- Nekoosa, Port Edwards & Town of Rome, WI (54457, 54469)
-- Wood County, Portage County, Marathon County & Adams County, WI
-
-## Core Residential & Commercial Contracting Services
-- **Concrete Flatwork & Slabs**: 4,000–4,500 PSI air-entrained concrete driveways, stamped & broom-finish patios, garage slabs, walkways, and monolithic foundations with compacted gravel base and epoxied dowels.
-- **Drywall, Steel & Acoustic Ceilings**: Drywall hanging, taping, seamless patching, GA-214 Level 5 skim-coat finishing, Pro-Rib steel garage/shop ceilings, and commercial 15/16" suspended drop ceilings.
-- **Custom Composite & Treated Decks**: Multi-level decks built with Trex, TimberTech, and pressure-treated lumber on 48-inch frost-line footings per Wisconsin SPS 321.
-- **Exterior Siding, Roofing & Trim**: LP SmartSide, heavy-gauge vinyl, Pro-Rib steel siding, architectural laminate shingles with ice & water shield, and custom on-site press-brake aluminum window & fascia trim wrapping.
-- **Windows & Doors**: Climate Zone 6 Low-E argon replacement windows (U <= 0.27), sliding glass patio doors, and pre-hung exterior entry doors.
-- **Structural Framing, Additions & Remodeling**: Load-bearing wall removals, LVL beam installations, additions, attic loft conversions, custom shop cabinetry, and full kitchen, bathroom, and basement renovations.
-
-## Direct Inquiries & Contact
-- Phone / SMS: (715) 459-3050
-- Email: dondlingergeneralcontracting@gmail.com
-- Web Quote Form: https://dondlingergc.com/#quote
-- Online Intake & Photos: https://dondlingergc.com/intake
-`;
 
 const DGC_SCHEMA_DATA = {
   "@context": "https://schema.org",
@@ -248,7 +156,11 @@ function renderDgcAgentHtml() {
   <title>Dondlinger General Contracting LLC | Concrete, Framing, Siding, Decks &amp; Remodels in Central WI</title>
   <meta name="description" content="Licensed &amp; insured general contractor serving Wisconsin Rapids, Stevens Point, Plover &amp; Marshfield. 4,000 PSI concrete flatwork, structural additions, siding, steel ceilings, drywall, decks &amp; remodels. Call or text (715) 459-3050." />
   <link rel="canonical" href="https://dondlingergc.com/" />
-  <link rel="alternate" type="text/plain" href="/llms.txt" />
+  <link rel="alternate" type="text/markdown" href="/llms.txt" />
+  <link rel="api-catalog" type="application/linkset+json" href="/.well-known/api-catalog" />
+  <link rel="service-desc" type="application/openapi+json" href="/openapi.json" />
+  <link rel="service-doc" type="text/markdown" href="/auth.md" />
+  <link rel="mcp-server-card" type="application/mcp-server-card+json" href="/.well-known/mcp/server-card.json" />
   <meta name="theme-color" content="#090d11" />
   <link rel="icon" href="https://dondlingergc.com/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" href="https://dondlingergc.com/dgc_logo_mark.png" />
@@ -330,13 +242,21 @@ function renderDgcAgentHtml() {
       <section>
         <h2>Hours &amp; Direct Contact</h2>
         <p>Monday – Saturday, 7:00 AM – 6:00 PM · Phone/SMS: <a href="tel:7154593050">(715) 459-3050</a> · Email: <a href="mailto:dondlingergeneralcontracting@gmail.com">dondlingergeneralcontracting@gmail.com</a></p>
+        <form toolname="submit_dgc_quote_inquiry" tooldescription="Request a written construction quote or commercial GC subcontracting proposal from Dondlinger General Contracting LLC in Central Wisconsin" action="/api/intake" method="POST" style="display:none;" aria-hidden="true">
+          <input type="text" name="name" required />
+          <input type="text" name="contact" required />
+          <input type="text" name="city" />
+          <input type="text" name="service" />
+          <textarea name="notes"></textarea>
+        </form>
       </section>
     </main>
     <footer>
       <div><strong>Dondlinger General Contracting LLC</strong> · Wisconsin Rapids, WI 54494 · WI DSPS #062100656 - DC</div>
-      <div>Machine-readable endpoints: <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a> · <a href="/schema.json">/schema.json</a> · <a href="/sitemap.xml">/sitemap.xml</a></div>
+      <div>Machine-readable endpoints: <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a> · <a href="/mcp">/mcp</a> · <a href="/openapi.json">/openapi.json</a> · <a href="/.well-known/mcp/server-card.json">server-card.json</a> · <a href="/.well-known/agent-skills/index.json">agent-skills</a> · <a href="/.well-known/api-catalog">api-catalog</a> · <a href="/schema.json">/schema.json</a> · <a href="/sitemap.xml">/sitemap.xml</a></div>
     </footer>
   </div>
+  <script src="/js/webmcp.js" defer></script>
 </body>
 </html>`;
 }
@@ -398,143 +318,41 @@ export async function onRequest(context) {
     return wrapped;
   }
 
-  // 1. Strict RFC 9309 robots.txt route handler
-  if (url.pathname === '/robots.txt') {
-    const robotsTxt = `# Public Crawler & Search Engine Policy
-User-agent: *
-Allow: /
+  // 1. OAuth 2.0 & Auth.md Dynamic Agent Registration / Token Endpoints
+  const authRes = await handleAgentAuthRequest(request, context.env);
+  if (authRes) return authRes;
 
-Sitemap: https://dondlingergc.com/sitemap.xml
-`;
-    return new Response(request.method === 'HEAD' ? null : robotsTxt, {
-      status: 200,
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Cache-Control": "public, max-age=3600, s-maxage=86400",
-        "Access-Control-Allow-Origin": "*",
-        "X-Robots-Tag": "all"
-      }
-    });
-  }
-
-  // 2. Direct llms.txt standard route handler
-  if (url.pathname === '/llms.txt' || url.pathname === '/.well-known/llms.txt') {
-    return new Response(request.method === 'HEAD' ? null : DGC_LLMS_TXT, {
-      status: 200,
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Cache-Control": "public, max-age=3600, s-maxage=86400",
-        "Access-Control-Allow-Origin": "*",
-        "X-Robots-Tag": "all"
-      }
-    });
-  }
+  // 2. Level-5 Agentic Readiness Protocol Endpoints (robots.txt, llms*.txt, /.well-known/*, /openapi.json, /auth.md, /mcp, Accept: text/markdown)
+  const agentRes = await handleAgentReadyRequest(request, DGC_AGENT_CONFIG, context);
+  if (agentRes) return agentRes;
 
   // 3. Direct schema.json standard route handler
   if (url.pathname === '/schema.json') {
     const body = JSON.stringify(DGC_SCHEMA_DATA, null, 2);
-    return new Response(request.method === 'HEAD' ? null : body, {
-      status: 200,
-      headers: {
-        "Content-Type": "application/ld+json; charset=utf-8",
-        "Cache-Control": "public, max-age=3600, s-maxage=86400",
-        "Access-Control-Allow-Origin": "*"
-      }
+    const headers = new Headers({
+      'Content-Type': 'application/ld+json; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600, s-maxage=86400',
+      'Access-Control-Allow-Origin': '*'
     });
+    injectAgentHeaders(headers, DGC_AGENT_CONFIG);
+    return new Response(request.method === 'HEAD' ? null : body, { status: 200, headers });
   }
 
-  // 3b. Agent discovery manifest (HTTP tools backed by real /api routes; see /openapi.json)
-  if (url.pathname === '/.well-known/mcp.json') {
-    const manifest = {
-      name: 'Dondlinger General Contracting LLC',
-      description: 'Licensed general contractor in Wisconsin Rapids, WI. HTTP tools for quote intake and assistant chat.',
-      transport: 'http-openapi',
-      openapi: 'https://dondlingergc.com/openapi.json',
-      llms_txt: 'https://dondlingergc.com/llms.txt',
-      schema_org: 'https://dondlingergc.com/schema.json',
-      tools: [
-        { name: 'submit_lead_intake', description: 'Submit a quote request (name and contact required; service and notes optional).', method: 'POST', url: 'https://dondlingergc.com/api/intake', input: { type: 'object', required: ['name', 'contact'], properties: { name: { type: 'string' }, contact: { type: 'string' }, service: { type: 'string' }, notes: { type: 'string' } } } },
-        { name: 'chat_with_assistant', description: 'Ask the Dondlinger assistant about services and apps.', method: 'POST', url: 'https://dondlingergc.com/api/chat', input: { type: 'object', required: ['message'], properties: { message: { type: 'string' } } } },
-        { name: 'get_health', description: 'Edge deployment health check.', method: 'GET', url: 'https://dondlingergc.com/api/health' }
-      ]
-    };
-    return new Response(request.method === 'HEAD' ? null : JSON.stringify(manifest, null, 2), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'public, max-age=3600, s-maxage=86400',
-        'Access-Control-Allow-Origin': '*'
-      }
-    });
-  }
-
-  const acceptHeader = (request.headers.get('accept') || '').toLowerCase();
-  const linkHeaderVal = '</schema.json>; rel="describedby"; type="application/ld+json", </llms.txt>; rel="describedby"; type="text/plain"';
+  // 4. Static agent HTML fast-path on root route (zero Blazor WASM boot required for crawlers/scanners)
   const isRootRoute = url.pathname === '/' || url.pathname === '/index.html';
-
-  // 4. Static agent & Markdown negotiation on root route (zero Blazor rebuild)
-  if (isRootRoute && (request.method === 'GET' || request.method === 'HEAD')) {
-    if (acceptHeader.includes('text/markdown')) {
-      const tokenEstimate = Math.ceil(DGC_LLMS_TXT.length / 4);
-      return new Response(request.method === 'HEAD' ? null : DGC_LLMS_TXT, {
-        status: 200,
-        headers: {
-          "Content-Type": "text/markdown; charset=utf-8",
-          "Cache-Control": "public, max-age=3600",
-          "Vary": "Accept, User-Agent, Accept-Language",
-          "Link": linkHeaderVal,
-          "x-markdown-tokens": tokenEstimate.toString(),
-          "X-Robots-Tag": "all"
-        }
-      });
-    }
-    if (isAgentOrStaticFetcher(request, url)) {
-      return new Response(request.method === 'HEAD' ? null : renderDgcAgentHtml(), {
-        status: 200,
-        headers: {
-          "Content-Type": "text/html; charset=utf-8",
-          "Cache-Control": "no-cache, no-store, must-revalidate",
-          "Vary": "Accept, User-Agent, Accept-Language",
-          "Link": linkHeaderVal,
-          "X-Robots-Tag": "all"
-        }
-      });
-    }
+  if (isRootRoute && (request.method === 'GET' || request.method === 'HEAD') && isAgentOrStaticFetcher(request, url)) {
+    const headers = new Headers({
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-cache, no-store, must-revalidate',
+      'X-Robots-Tag': 'all'
+    });
+    injectAgentHeaders(headers, DGC_AGENT_CONFIG, ['Accept', 'User-Agent', 'Accept-Language']);
+    return new Response(request.method === 'HEAD' ? null : renderDgcAgentHtml(), {
+      status: 200,
+      headers
+    });
   }
 
   const response = await next();
-
-  // If response is HTML and markdown requested, convert to text/markdown
-  const contentType = response.headers.get('content-type') || '';
-  if (contentType.includes('text/html')) {
-    if (acceptHeader.includes('text/markdown')) {
-      const html = await response.text();
-      const markdown = htmlToMarkdown(html, request.url);
-      const tokenEstimate = Math.ceil(markdown.length / 4);
-
-      const headers = new Headers(response.headers);
-      headers.set('Content-Type', 'text/markdown; charset=utf-8');
-      headers.set('Vary', 'Accept');
-      headers.set('x-markdown-tokens', tokenEstimate.toString());
-      if (url.pathname === '/' || url.pathname === '/index.html' || !headers.has('Link')) {
-        headers.set('Link', linkHeaderVal);
-      }
-
-      return new Response(request.method === 'HEAD' ? null : markdown, {
-        status: response.status,
-        statusText: response.statusText,
-        headers
-      });
-    } else if (url.pathname === '/' || url.pathname === '/index.html') {
-      const headers = new Headers(response.headers);
-      headers.set('Link', linkHeaderVal);
-      return new Response(request.method === 'HEAD' ? null : response.body, {
-        status: response.status,
-        statusText: response.statusText,
-        headers
-      });
-    }
-  }
-
-  return response;
+  return finalizeAgentResponse(request, response, DGC_AGENT_CONFIG);
 }

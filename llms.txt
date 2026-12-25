@@ -34,4 +34,6 @@
 - **Request a Quote / Submit Photos**: https://dondlingergc.com/intake
 - **PourReady Concrete & Framing Calculator**: https://dondlingergc.com/calc/ (free offline-first slab, footing, rafter, and stair stringer estimator)
 - **TAP (Time & Place Field Verification)**: https://tap.dondlingergc.com
-- **TimelineZLA (Daily Construction Logs)**: https://timelinezla.dondlingergc.com
+- **DGC Digital Storefront**: https://store.dondlingergc.com
+- **MCP Server (Streamable HTTP)**: https://dondlingergc.com/mcp
+- **OpenAPI 3.1 Specification**: https://dondlingergc.com/openapi.json
